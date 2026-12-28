@@ -65,3 +65,7 @@ Dal 2000 in poi seguono i colori principali della tabella di Wikipedia "Formula 
 - Colori: tabella di Wikipedia; il valore 1 in fondo alla squadra indica quelli da verificare
 - Dal 1970 al 1994 "incidente" non compare tra i motivi di ritiro
 - Tyrrell 1984 assente: esclusa dal campionato, F1DB non la riporta in griglia
+
+## Caschi
+
+`HELM` in index.html: 69 piloti con i colori veri, da articoli, aste e schede online, semplificati in cinque zone; alcuni cambiano negli anni. Gli altri 325 hanno un casco inventato (`INV`, cinque lettere = cinque zone, tinte in `TINTE`) con i colori del paese, tutti diversi; il garage scrive "Casco inventato".
