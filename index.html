@@ -78,7 +78,7 @@ nav{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#gar #back{display:
 #sl,#ml{display:grid;gap:10px;margin-top:8px}.card{background:#fff;color:var(--ink);padding:14px;border-radius:4px;display:grid;gap:8px}.card h2{margin:0;font-size:21px}.card p{margin:0}.card button{background:var(--red);color:#fff}
 .of{grid-template-columns:62px 1fr;align-items:center}.of svg{width:62px;height:62px}.of button{grid-column:1/-1}
 #tabs{grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px}#tabs b{font-size:15px}#tabs button{padding:4px 0}#sq{margin-top:10px;display:grid;gap:8px}#sq .card{grid-template-columns:1fr auto;align-items:center}#sq .card button{padding:0 12px;min-width:104px}#sq .card button[disabled]{background:#d5dbe5;color:#3b4a66;font-weight:500}.lv{display:flex;gap:4px;margin-top:5px}.lv i{width:22px;height:9px;background:#10264a2e}.lv i.on{background:var(--ink)}.lv i.wait{background:#f0b030}
-#prova button{min-height:50px}#prova b{font-size:17px}#vl{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-top:12px}#vol{width:100%;height:44px;accent-color:#ffd83a}#ptx{min-height:1.4em}
+#vl{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-top:12px}#vol{width:100%;height:44px;accent-color:#ffd83a}
 #pz,#fa{display:none}
 @media(orientation:landscape) and (max-height:560px){
 [data-scr=pista] #stage{gap:0;background:var(--ink)}
@@ -151,7 +151,7 @@ nav{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#gar #back{display:
 <section id="suoni"><h2>Audio</h2><div class="seg two" id="aud"><button data-v="1"><b>Sì</b></button><button data-v="0"><b>No</b></button></div>
 <label id="vl">Volume<input type="range" id="vol" min="0" max="100" step="5"></label>
 <h2>Motore</h2><div class="seg two" id="mot"><button data-v="1"><b>Registrato</b><span>Da auto da corsa vere</span></button><button data-v="0"><b>Sintetico</b><span>Tutto calcolato</span></button></div>
-<p>V10 e V12: registrazione alzata di tono più timbro calcolato.</p><p>Prova i suoni</p><div class="seg" id="prova"><button data-p="8"><b>V8</b></button><button data-p="10"><b>V10</b></button><button data-p="12"><b>V12</b></button><button data-p="via"><b>Semaforo</b></button><button data-p="folla"><b>Folla</b></button><button data-p="gomme"><b>Gomme</b></button><button data-p="erba"><b>Erba</b></button><button data-p="urto"><b>Urto</b></button><button data-p="vittoria"><b>Vittoria</b></button></div><p id="ptx" aria-live="polite"></p></section>
+<p>V10 e V12: registrazione alzata di tono più timbro calcolato.</p></section>
 <section id="salva"><h2>Salvataggi</h2><p>Record, campionati e carriere restano in questo browser. Con il codice li recuperi altrove.</p>
 <textarea id="code" rows="3" aria-label="Codice di ripristino" placeholder="Crea un codice, oppure incollane uno"></textarea>
 <div id="sv"><button id="mk">Crea e copia codice</button><button id="ld">Ripristina</button></div><p id="smsg" aria-live="polite"></p></section>
@@ -781,17 +781,14 @@ function results(){
   $('res').hidden=false;
 }
 /* audio: dati per ogni fotogramma */
-let prova=null,luce=-1;
+let luce=-1;
 const cil=t=>SE.cil[t]||10;
 function suona(dt){
-  if(prova){prova.t+=dt;const p=prova,k=p.t;if(p.n=='motore'){const v=k<7?Math.min(92,k*14.5):k<9.5?Math.max(20,92-(k-7)*36):0;if(k>9.5)return zittoP();AU.quadro({v,load:k<7?1:.15,cyl:p.c,slip:0,erba:false,folla:0,riv:[]})}
-    else{if(k>2.6)return zittoP();AU.quadro({v:0,fermo:true,gas:0,load:0,cyl:10,slip:p.n=='gomme'?1.4:0,erba:false,folla:p.n=='folla'?2.4:0,riv:[]});if(p.n=='erba')AU.quadro({v:45,load:.4,cyl:10,slip:0,erba:true,folla:0,riv:[]})}return}
   if(inMenu()||!run||!guida&&st!='giro'){AU.zitto();return}
   const i=Math.floor((pos+CARZ)/SEG)%N;let f=0;for(let k=-2;k<9;k+=2)for(const d of['L','R'])if(side[d][mod(i+k,N)]=='s'||side[d][mod(i+k,N)]=='b')f+=.09;
   const L=st=='luci'?Math.min(5,Math.floor((lt-.5)/.7)+1):0;if(st=='luci'&&L>luce&&L>0)AU.fx('rosso');luce=st=='luci'?L:-1;
   const near=gara()&&st!='pronto'?field.filter(c=>!c.me&&Math.abs(c.z-CARZ)<70).sort((a,b)=>Math.abs(a.z-CARZ)-Math.abs(b.z-CARZ)).slice(0,2).map(c=>({v:c.v,z:c.z-CARZ,x:c.x-px,cyl:cil(c.t)})):[];
   AU.quadro({v,fermo:st=='pronto'||st=='luci',gas:st=='luci'?7200+1800*Math.max(0,Math.sin(t*7)):4300,load:braking?.12:st=='fine'?.35:1,cyl:mia()?cil(P1.t):10,tur:mia()&&!!SE.tur[P1.t],slip:guida&&st=='giro'?slip:0,erba:guida&&Math.abs(px)>6.6&&v>4,folla:f+(st=='luci'?.4:0),riv:near})}
-function zittoP(){prova=null;AU.zitto();$('ptx').textContent=''}
 /* telecamera: insegue in ritardo, lascia scorrere l'auto verso l'interno, si inclina, si allunga e si accorcia */
 function camera(dt){const b=lerp(steer,pos+CARZ)*1e3,q=Math.min(1,v/45);let w=px*.55-Math.max(-1.7,Math.min(1.7,b*.17))*q;camL+=(w-camL)*Math.min(1,dt*2.4);camL=Math.max(px-3.6,Math.min(px+3.6,camL));
   const R0=Math.max(-1.5,Math.min(1.5,(b*.17+sm*.45)*q));rl+=(R0-rl)*Math.min(1,dt*3);
@@ -824,7 +821,7 @@ function salvaG(){const k=gk(),o=save.ghost[k];if(o&&o.t<=time)return;delete sav
 /* qualità automatica: meno pubblico e alberi se il telefono rallenta */
 let time2=0,last=0,sum=0,cnt=0;
 function loop(n){const e=n-last,dt=Math.min(.05,e/1e3||0);last=n;
-  if(!document.hidden&&(run||prova))suona(dt);
+  if(!document.hidden&&run)suona(dt);
   if(run&&!document.hidden){step(dt);draw();if(e<100){sum+=e;if(++cnt==90){if(sum/90>21&&lq<2)lq++;sum=cnt=0}}}
   if(scr=='scheda'&&!document.hidden)tribuna(n);
   requestAnimationFrame(loop)}
@@ -952,12 +949,11 @@ function finish(){st='fine';ghz=0;salvaG();AU.fx('arrivo');if(quali)return finis
   lab();show('Tempo '+fmt(time)+(!o?'\nPrimo record':time<o?'\nNuovo record, '+(o-time).toFixed(3).replace('.',',')+' s in meno':'\n+'+(time-o).toFixed(3).replace('.',',')+' s dal record'),'Riprova')}
 pb.onclick=()=>{run=!run;if(!run)AU.zitto();lab()};
 for(const e of['pointerup','keydown'])addEventListener(e,()=>AU.sveglia(),true);
-const audio=v=>{save.aud=v;store();AU.volume(save.vol/100,v);if(v)AU.sveglia();else zittoP();lab()};
+const audio=v=>{save.aud=v;store();AU.volume(save.vol/100,v);if(v)AU.sveglia();else AU.zitto();lab()};
 $('audl').onclick=()=>audio(!save.aud);$('aud').onclick=e=>{const b=e.target.closest('[data-v]');if(b)audio(!!+b.dataset.v)};
-$('mot').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;save.mot=!!+b.dataset.v;store();AU.tipo(save.mot);lab();if(save.aud){AU.sveglia();zittoP();prova={n:'motore',c:10,t:0};$('ptx').textContent='V10 '+(save.mot?'registrato':'sintetico')+'.'}};
+$('mot').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;save.mot=!!+b.dataset.v;store();AU.tipo(save.mot);lab();};
 $('vol').value=save.vol;$('vol').oninput=e=>{save.vol=+e.target.value;store();AU.volume(save.vol/100,save.aud)};
-$('prova').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(!save.aud)audio(true);AU.sveglia();const k=b.dataset.p;zittoP();
-  if(+k){prova={n:'motore',c:+k,t:0};$('ptx').textContent='V'+k+': accelerazione in sei marce, poi staccata.'}else if(k=='via'){for(let i=0;i<5;i++)setTimeout(()=>AU.fx('rosso'),i*500);setTimeout(()=>AU.fx('via'),3000)}else if(k=='urto'||k=='vittoria')AU.fx(k);else prova={n:k,t:0}};
+
 /* decennio, poi anno, poi scheda con campione e squadre */
 let PER='gara',tutteS=false,AO=0,AD=1,AT=-1e4;const IMGA={},SIMB=[1976,1988,1992,2004,2013,2024];AK=Math.max(0,ANNATE.findIndex(a=>a.y==save.anno));
 const col3=c=>typeof c=='string'?COL90[c]:[c[0],c[1]||c[0],c[2]||c[0]],banda=c=>{const k=col3(c);return`linear-gradient(${k[0]} 0 60%,${k[1]} 60% 80%,${k[2]} 80%)`},lista=(L,x)=>L.join(x);
