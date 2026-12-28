@@ -1,0 +1,126 @@
+"""Genera i file di una o più stagioni: python3 genera.py 1990 1991 ...
+Fonti: F1DB (risultati, iscritti, tracciati) e f1-circuits (geo.json, posizione della partenza).
+Per aggiungere un anno: metti i colori in colori.json (facoltativo) e lancia il comando con quell'anno."""
+import sys,json,math,re,glob,os,statistics as st
+import yaml,numpy as np
+from svgpathtools import parse_path
+from scipy.spatial import cKDTree
+from collections import Counter
+DB=os.environ.get('F1DB','/home/claude/f1db/r/src/');OUT=os.environ.get('OUT','/home/claude/gioco/');QUI=os.path.dirname(os.path.abspath(__file__))+'/'
+L_=getattr(yaml,'CSafeLoader',yaml.SafeLoader);Y=lambda p:yaml.load(open(p),L_) or []
+GEO={t[0]:np.array(t[3],float).reshape(-1,2) for t in json.load(open(QUI+'geo.json'))}
+# circuito: [città, paesaggio, nome in geo.json]
+C={'anderstorp':['Anderstorp','bosco',''],'brands-hatch':['Brands Hatch','bosco',''],'caesars-palace':['Caesars Palace','citta',''],'clermont-ferrand':['Clermont-Ferrand','montagna',''],'dallas':['Dallas','citta',''],'detroit':['Detroit','citta',''],'dijon':['Digione','colline',''],'jacarepagua':['Rio de Janeiro','tropici',''],'jarama':['Jarama','colline',''],'long-beach':['Long Beach','citta',''],'mont-tremblant':['Mont-Tremblant','montagna',''],'montjuic':['Montjuïc','bosco',''],'mosport':['Mosport','bosco',''],'nivelles':['Nivelles','bosco',''],'watkins-glen':['Watkins Glen','bosco',''],'zolder':['Zolder','bosco',''],'phoenix':['Phoenix','citta',''],'interlagos':['San Paolo','tropici'],'imola':['Imola','colline'],'monaco':['Monaco','citta'],'montreal':['Montréal','bosco'],'mexico-city':['Città del Messico','bosco'],'paul-ricard':['Le Castellet','colline',''],'silverstone':['Silverstone','bosco'],'hockenheimring':['Hockenheim','bosco',''],'hungaroring':['Budapest','bosco'],'spa-francorchamps':['Spa','montagna'],'monza':['Monza','bosco'],'estoril':['Estoril','colline'],'jerez':['Jerez','colline',''],'suzuka':['Suzuka','bosco'],'adelaide':['Adelaide','citta',''],'magny-cours':['Magny-Cours','bosco'],'catalunya':['Barcellona','colline'],'kyalami':['Johannesburg','colline'],'donington':['Donington','bosco',''],'aida':['Aida','montagna',''],'buenos-aires':['Buenos Aires','bosco'],'nurburgring':['Nürburg','montagna'],'melbourne':['Melbourne','bosco'],'spielberg':['Spielberg','montagna'],'sepang':['Sepang','tropici'],'indianapolis':['Indianapolis','bosco'],'bahrain':['Sakhir','deserto'],'shanghai':['Shanghai','bosco'],'istanbul':['Istanbul','colline'],'fuji':['Fuji','montagna',''],'valencia':['Valencia','citta',''],'marina-bay':['Singapore','citta'],'yas-marina':['Abu Dhabi','deserto'],'yeongam':['Yeongam','tropici',''],'buddh':['Nuova Delhi','deserto',''],'austin':['Austin','colline'],'sochi':['Sochi','montagna'],'sirius':['Sochi','montagna'],'baku':['Baku','citta'],'mugello':['Scarperia','colline'],'portimao':['Portimão','colline'],'jeddah':['Gedda','citta'],'zandvoort':['Zandvoort','bosco'],'miami':['Miami','tropici'],'las-vegas':['Las Vegas','citta'],'lusail':['Lusail','deserto'],'madring':['Madrid','colline']}
+GP={'united-states':'Stati Uniti','brazil':'Brasile','san-marino':'San Marino','monaco':'Monaco','canada':'Canada','mexico':'Messico','france':'Francia','great-britain':'Gran Bretagna','germany':'Germania','hungary':'Ungheria','belgium':'Belgio','italy':'Italia','portugal':'Portogallo','spain':'Spagna','japan':'Giappone','australia':'Australia','south-africa':'Sudafrica','europe':'Europa','pacific':'Pacifico','argentina':'Argentina','austria':'Austria','luxembourg':'Lussemburgo','malaysia':'Malesia','bahrain':'Bahrein','china':'Cina','turkey':'Turchia','singapore':'Singapore','abu-dhabi':'Abu Dhabi','south-korea':'Corea del Sud','korea':'Corea del Sud','india':'India','russia':'Russia','azerbaijan':'Azerbaigian','netherlands':'Paesi Bassi','saudi-arabia':'Arabia Saudita','qatar':'Qatar','sao-paulo':'San Paolo','emilia-romagna':'Emilia-Romagna','tuscany':'Toscana','eifel':'Eifel','sakhir':'Sakhir','styria':'Stiria','70th-anniversary':'70° anniversario','mexico-city':'Città del Messico','barcelona-catalunya':'Barcellona','caesars-palace':'Caesars Palace','dallas':'Dallas','detroit':'Stati Uniti Est','sweden':'Svezia','switzerland':'Svizzera','united-states-west':'Stati Uniti Ovest'}
+# risultati validi: [gare della prima parte, validi prima parte, validi seconda parte]
+META={1970:[7,6,5],1971:[6,5,4],1972:[6,5,5],1973:[8,7,6],1974:[8,7,6],1975:[8,7,5],1976:[8,7,7],1977:[9,8,7],1978:[8,7,7],1979:[7,4,4],1980:[7,5,5]}
+MESI='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split()
+NOTE=[]
+def dens(p,n):
+    q=np.vstack([p,p[:1]]);c=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];s=np.linspace(0,c[-1],n,endpoint=False)
+    return np.c_[np.interp(s,c,q[:,0]),np.interp(s,c,q[:,1])],c[-1]
+def dp(p,e):
+    if len(p)<3:return p
+    a,b=p[0],p[-1];v=b-a;l=np.hypot(*v);t=p-a;q=abs(t[:,0]*v[1]-t[:,1]*v[0])/l if l>1e-6 else np.hypot(*t.T);k=int(q.argmax())
+    return np.vstack([dp(p[:k+1],e)[:-1],dp(p[k:],e)]) if q[k]>e else np.vstack([a,b])
+def pista(cid,lay,L,cw):
+    if cid not in C:v=Y(f'{DB}data/circuits/{cid}.yml');C[cid]=[v.get('placeName') or v['name'],'bosco',''];NOTE.append('nuovo circuito '+cid)
+    city,th=C[cid][:2];g=GEO.get(C[cid][2] if len(C[cid])>2 else city)
+    svg=open(f'{DB}assets/circuits/black/{lay}.svg').read();P=max((c for d in re.findall(r'\sd="([^"]+)"',svg) for c in parse_path(d).continuous_subpaths()),key=lambda c:c.length())
+    z=np.array([P.point(k/900) for k in range(900)]);p,per=dens(np.c_[z.real,z.imag],L//10);p=(p-p.mean(0))*L/per
+    ar=np.sum(p[:,0]*np.roll(p[:,1],-1)-np.roll(p[:,0],-1)*p[:,1])
+    if cid!='suzuka' and (ar>0)!=cw:p=p[::-1]
+    i=None
+    if g is not None:
+        gd,_=dens(g,600);tr=cKDTree(gd);best=None
+        for a0 in np.arange(0,2*np.pi,np.pi/12):
+            c,s=np.cos(a0),np.sin(a0);Z=p@np.array([[c,s],[-s,c]]);Z=Z-Z.mean(0)+gd.mean(0)
+            for _ in range(40):
+                D,k=tr.query(Z);m=D<=np.quantile(D,.75);U=Z[m];V=gd[k[m]];um,vm=U.mean(0),V.mean(0);u,_s,vt=np.linalg.svd((U-um).T@(V-vm));Rm=vt.T@np.diag([1,np.sign(np.linalg.det(vt.T@u.T))])@u.T;Z=(Z-um)@Rm.T+vm
+            e=np.quantile(tr.query(Z)[0],.75)
+            if best is None or e<best[0]:best=(e,Z)
+        dist=np.hypot(*(best[1]-g[0]).T)
+        if best[0]<50 and dist.min()<40:
+            p=best[1];i=int(dist.argmin())
+            if cid=='suzuka' and (p[(i+3)%len(p)]-p[i])@(gd[3]-gd[0])<0:p=p[::-1];i=int(np.hypot(*(p-g[0]).T).argmin())
+    if i is None:
+        NOTE.append(lay)
+        if cid=='hockenheimring' and L>6000:
+            k=np.where(p[:,0]>p[:,0].max()-70)[0];i=int(k[len(k)//2])
+        else:
+            m=len(p);h=np.arctan2(*(np.roll(p,-2,0)-p).T[::-1]);b=(0,0)
+            for a in range(m):
+                k=0
+                while k<150 and abs((h[(a+k+3)%m]-h[(a+k)%m]+math.pi)%(2*math.pi)-math.pi)<.1:k+=1
+                b=max(b,(k,a))
+            if cid in('paul-ricard','watkins-glen','mosport'):   # la partenza non era sul rettilineo più lungo
+                a0,k0=b[1],b[0];b=(0,0)
+                for a in range(m):
+                    if min((a-a0)%m,(a0-a)%m)<k0+25:continue
+                    k=0
+                    while k<150 and abs((h[(a+k+3)%m]-h[(a+k)%m]+math.pi)%(2*math.pi)-math.pi)<.1:k+=1
+                    b=max(b,(k,a))
+            i=(b[1]+int(b[0]*.6))%m
+            if lay=='spa-francorchamps-1':   # subito dopo il tornante della Source
+                t=[abs((h[(a+12)%m]-h[a]+math.pi)%(2*math.pi)-math.pi) for a in range(m)];i=(int(np.argmax(t))+12+18)%m
+    p=np.roll(p,-i,0);c=np.vstack([p,p[:1]]);h=len(c)//2;s=np.vstack([dp(c[:h+1],1.2)[:-1],dp(c[h:],1.2)])[:-1];s=s-s.min(0)
+    return[city,th,L,[int(round(v)) for q in s for v in q]]
+def ms(t):
+    if not t:return None
+    q=str(t).split(':');return float(q[-1])+60*(int(q[-2]) if len(q)>1 else 0)
+def stagione(y,TR):
+    S=f'{DB}data/seasons/{y}/';COL=json.load(open(QUI+'colori.json')).get(str(y),{});G=[];gap={};team={};starts=Counter();num={};pt=Counter()
+    for d in sorted(glob.glob(S+'races/*')):
+        r=Y(d+'/race.yml');q=Y(d+'/qualifying-results.yml');g=Y(d+'/starting-grid-positions.yml')
+        T={x['driverId']:min([t for t in(ms(x.get(k)) for k in('time','q1','q2','q3')) if t],default=None) for x in q}
+        b=min([t for t in T.values() if t],default=None)
+        w={a:t/b-1 for a,t in T.items() if t and b}
+        for a,v in w.items():gap.setdefault(a,[]).append(v)
+        E=[(x['driverId'],x['constructorId'],int(x.get('driverNumber') or 0)) for x in g]
+        for a,c,n in E:team.setdefault(a,Counter())[c]+=1;starts[a]+=1;num[a,c]=n
+        for x in Y(d+'/race-results.yml'):
+            try:pos=int(x['position'])
+            except(ValueError,TypeError,KeyError):continue
+            if x.get('points'):pt[pos,float(x['points'])]+=1
+        L=round(float(r['courseLength'])*1000);k=r['circuitLayoutId']
+        if k not in TR:TR[k]=pista(r['circuitId'],k,L,r.get('direction')!='ANTI_CLOCKWISE')
+        if len(E)<10:continue
+        G.append((GP.get(r['grandPrixId'],r['grandPrixId']),TR[k][0],k,r['laps'],f"{int(str(r['date'])[8:])} {MESI[int(str(r['date'])[5:7])-1]}",E,w))
+    med={a:st.median(v) for a,v in gap.items()};worst=max(med.values())
+    D=sorted(team,key=lambda a:med.get(a,worst));best={}
+    for a in D:
+        for c in team[a]:best[c]=min(best.get(c,9),med.get(a,worst))
+    TT=sorted(best,key=best.get);dy={a:Y(f'{DB}data/drivers/{a}.yml') for a in D};dup=Counter(v['lastName'] for v in dy.values())
+    cil={};tur={}
+    def motori(x,c):
+        if isinstance(x,list):
+            for z in x:yield from motori(z,c)
+        elif isinstance(x,dict):
+            c=x.get('constructorId',c)
+            if 'engineId' in x:yield c,str(x['engineId'])
+            for z in x.values():
+                if isinstance(z,(list,dict)):yield from motori(z,c)
+    for c,e in motori(Y(S+'entrants.yml'),None):
+        m=re.search(r'-(?:v|w|f|l)(4|6|8|10|12)(?!\d)',e)
+        if m and c not in cil:cil[c]=int(m[1]);tur[c]=int(e.endswith('-t'))
+    td=[]
+    for c in TT:
+        v=Y(f'{DB}data/constructors/{c}.yml');col=COL.get(c,['#8b92a1','#c9ced8','#5b6272','?']);lin=(v.get('chronology') or [{'constructorId':c}])[0]['constructorId'];q='?' in col;col=[x for x in col if x!='?']
+        td.append([v['name'],col if len(col)>1 else col[0],c,lin]+([1] if q else []))
+    P=[max((v for (q,v) in pt if q==i and pt[q,v]>=max(n for (z,w_),n in pt.items() if z==i)),default=0) for i in range(1,11)]
+    if y in range(2019,2025):P=[25,18,15,12,10,8,6,4,2,1]
+    while P and not P[-1]:P.pop()
+    fin=lambda f,k,I:[[I.index(x[k]),float(x['points'])] for x in Y(S+f)[:6] if x[k] in I]
+    n=int(st.median(len(g[5]) for g in G));reg=sorted(starts,key=lambda a:(-starts[a],med.get(a,worst)))[:n];reg.sort(key=lambda a:med.get(a,worst))
+    nice=lambda v:int(v) if v==int(v) else v
+    o={'y':y,'pt':[nice(p) for p in P],'best':10 if y==1981 else 11 if 1982<=y<=1990 else 0,**({'meta':META[y]} if y in META else {}),**({'una':1} if y<1979 else {}),'t':td,'d':[[(dy[a]['firstName'][0]+'. ' if dup[dy[a]['lastName']]>1 else '')+dy[a]['lastName'],round(100*med.get(a,worst),2),a] for a in D],
+       'gp':[[*g[:5],[v for a,c,k in g[5] for v in(D.index(a),TT.index(c),k,round(100*min(g[6].get(a,med.get(a,worst)),med.get(a,worst)+.02),2))]] for g in G],
+       'x':[v for a in reg for c in[team[a].most_common(1)[0][0]] for v in(D.index(a),TT.index(c),num[a,c])],
+       'cil':[cil.get(c,0) for c in TT],**({'tur':[tur.get(c,0) for c in TT]} if any(tur.get(c) for c in TT) else {}),
+       'fd':fin('driver-standings.yml','driverId',D),'fc':fin('constructor-standings.yml','constructorId',TT)}
+    open(f'{OUT}stagioni/{y}.js','w').write('SEASON('+json.dumps(o,ensure_ascii=False,separators=(',',':'))+');\n');return o
+if __name__=='__main__':
+    f=OUT+'piste.js';TR=json.loads(open(f).read()[6:-3]) if os.path.exists(f) else {}
+    for y in map(int,sys.argv[1:]):
+        o=stagione(y,TR);print(y,len(o['gp']),'gare',len(o['t']),'squadre',len(o['d']),'piloti',o['pt'],'griglia',len(o['x'])//3,'campione vero',o['d'][o['fd'][0][0]][0],'da verificare',[t[0] for t in o['t'] if len(t)>4])
+    open(f,'w').write('TRACK('+json.dumps(TR,ensure_ascii=False,separators=(',',':'))+');\n');print(len(TR),'piste',os.path.getsize(f),'byte. Partenza stimata:',NOTE)

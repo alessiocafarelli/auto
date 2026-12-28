@@ -1,0 +1,23 @@
+import os,shutil,json,hashlib,zipfile
+G='/home/claude/gioco/';O='/home/claude/f1-retro/';shutil.rmtree(O,ignore_errors=True);shutil.copytree(G,O)
+from playwright.sync_api import sync_playwright as P
+import base64
+with P() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);g=b.new_page()
+    h=open(G+'index.html').read();i=h.rindex('\n}\n</script>');shutil.copytree(G,'/tmp/ic',dirs_exist_ok=True)
+    open('/tmp/ic/index.html','w').write(h[:i]+"\nwindow.IC=n=>{const c=document.createElement('canvas');c.width=c.height=n;const G=c.getContext('2d');G.imageSmoothingEnabled=false;const s=n/64;const f=(q,x,y,w,h)=>{G.fillStyle=q;G.fillRect(x*s,y*s,w*s,h*s)};f('#2f8be0',0,0,64,64);f('#a4d4f7',0,14,64,14);f('#62b34f',0,28,64,36);for(let y=28;y<64;y++){const w=8+(y-28)*1.5;f(y%8<4?'#d3202f':'#f6f4ee',32-w/2-3,y,w+6,1);f('#6e7079',32-w/2,y,w,1)}const im=carArt('#d0121b','#f04a45','#8a0a12',['#f2f3f6','#1c2f9a','#f2f3f6','#d8222a','#1c2f9a'],0,'#17181d','#17181d');G.drawImage(im,0,18*s,64*s,40*s);return c.toDataURL()};"+h[i:]);g.goto('file:///tmp/ic/index.html');g.wait_for_timeout(300)
+    for n in(192,512):open(O+f'icona-{n}.png','wb').write(base64.b64decode(g.evaluate(f'IC({n})').split(',')[1]))
+    b.close()
+json.dump({'name':'Circuiti retro','short_name':'F1 retro','start_url':'./','scope':'./','display':'standalone','orientation':'any','background_color':'#2f7fd0','theme_color':'#2f7fd0','lang':'it','icons':[{'src':f'icona-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':'any maskable'} for n in(192,512)]},open(O+'manifest.webmanifest','w'),ensure_ascii=False,indent=1)
+open(O+'.nojekyll','w').write('')
+F=sorted(os.path.relpath(os.path.join(d,f),O) for d,_,fs in os.walk(O) for f in fs);F=[f for f in F if not f.startswith(('strumenti','LEGGIMI','.no'))]
+H=hashlib.sha1(b''.join(open(O+f,'rb').read() for f in F)).hexdigest()[:10]
+open(O+'sw.js','w').write("/* scarica tutto alla prima apertura, poi funziona senza rete. La versione cambia da sola a ogni pacchetto */\nconst V='retro-"+H+"',F="+json.dumps(['./']+F)+""";
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('retro-')&&x!=V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!='GET')return;e.respondWith(caches.open(V).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
+""")
+z=zipfile.ZipFile('/home/claude/f1-retro.zip','w',zipfile.ZIP_DEFLATED)
+for d,_,fs in os.walk(O):
+    for f in sorted(fs):q=os.path.join(d,f);z.write(q,os.path.relpath(q,O))
+z.close();print(len(F),'file',os.path.getsize('/home/claude/f1-retro.zip')//1024,'KB zip',sum(os.path.getsize(O+f) for f in F)//1024,'KB')

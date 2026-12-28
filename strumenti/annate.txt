@@ -1,0 +1,21 @@
+import json,glob,yaml
+from collections import Counter
+D='/home/claude/f1db/r/src/data/';L=getattr(yaml,'CSafeLoader',yaml.SafeLoader);Y=lambda p:yaml.load(open(p),L) or []
+A=[]
+for y in range(1970,2027):
+    o=json.loads(open(f'/home/claude/gioco/stagioni/{y}.js').read().strip()[7:-2]);ids=[d[2] for d in o['d']];nm=[d[0] for d in o['d']]
+    w=Counter()
+    for r in glob.glob(f'{D}seasons/{y}/races/*/race-results.yml'):
+        for x in Y(r):
+            if str(x.get('position'))=='1':w[x['driverId']]+=1
+    m=max(w.values());X=[o['x'][i:i+3] for i in range(0,len(o['x']),3)]
+    # squadra di ogni pilota: quella con più gare
+    tm={}
+    for g in o['gp']:
+        for i in range(0,len(g[5]),4):tm.setdefault(g[5][i],Counter())[g[5][i+1]]+=1
+    top=[f[0] for f in o['fc']][:5];c=o['fd'][0][0];ct=tm[c].most_common(1)[0][0]
+    T=[[o['t'][t][0],[nm[a] for a,b,n in X if b==t],[nm[a] for a in sorted(tm,key=lambda a:-tm[a].get(t,0)) if tm[a].get(t,0)]] for t in top+[i for i in range(len(o['t'])) if i not in top]]
+    n=lambda v:int(v) if v==int(v) else v
+    A.append({'y':y,'c':nm[c],'t':o['t'][ct][0],'p':n(o['fd'][0][1]),'s':nm[o['fd'][1][0]],'sp':n(o['fd'][1][1]),'k':o['t'][o['fc'][0][0]][0],'w':[[nm[ids.index(a)] for a in w if w[a]==m],m],'g':len(o['gp']),'m':sorted({v for v in o['cil'] if v>=4}),'q':T,'ti':[ct]+[o['t'].index(next(t for t in o['t'] if t[0]==z[0])) for z in T],'d':c,'n':next((n for a,b,n in X if a==c and b==ct),0)})
+    a=A[-1];print(y,a['c'],a['t'],a['p'],'|',a['s'],a['sp'],'|',a['k'],'| vitt',a['w'],a['g'],a['m'],a['m'],a['n'])
+json.dump(A,open('annate.json','w'),ensure_ascii=False)
