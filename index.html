@@ -109,11 +109,15 @@ nav{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#gar #back{display:
 .st2{grid-column:1/-1}.st2 h3{margin:10px 0 0;font-size:16px}.st2 .seg button{min-height:54px;background:#e3e8f0!important;color:var(--ink)!important}.st2 .seg button[aria-pressed=true]{background:#ffd83a!important}.st2 .seg b{font-size:16px}.st2 .seg span{font-size:13px}
 #gz{background:#f3ecda;color:#1b1b1b;padding:14px;margin:0 0 12px;font-family:Georgia,"Times New Roman",serif}#gz .t{font-size:13px;text-align:center;border-block:1px solid #1b1b1b;padding:3px 0;margin:0 0 8px;font-weight:700}#gz h2{font-size:27px;margin:0 0 8px;line-height:1.08}#gz p{margin:0 0 6px;font-size:16px;line-height:1.4}#gz img{width:100%;display:block;margin:0 0 8px;image-rendering:pixelated;filter:grayscale(1) contrast(1.1)}
 #bx{display:none}
+header>div{flex:1;min-width:0}#imp{flex:none;width:64px;height:52px;padding:0;display:grid;place-items:center}#imp svg{width:44px;height:28px}#imp[hidden]{display:none}
+#impn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0;line-height:1.1}#impn[hidden]{display:none}#impn svg{width:33px;height:21px;flex:none}
+#suoni h2:first-child{margin-top:4px}#suoni h2,#salva h2{margin-top:18px}#vers{margin-top:22px;font-size:15px}#ld[disabled]{background:#ffffff40;color:#fff;cursor:default}
+@media(orientation:landscape) and (max-height:560px){header>div{flex:0 1 auto}#impn{flex-direction:row;gap:8px}}
 @media(orientation:landscape) and (max-height:560px){[data-scr=pista] #bx{display:block;position:absolute;z-index:3;top:172px;right:max(34px,env(safe-area-inset-right));background:#10264a99;color:#fff;border:2px solid #ffffffb0;min-height:44px;min-width:88px;padding:0 12px;border-radius:22px;font-size:14px;line-height:1.1;white-space:pre-line}[data-scr=pista] #bx[aria-pressed=true]{background:#ffd83ae0;color:var(--ink)}}
 </style>
 </head>
 <body>
-<header><button id="ind" hidden>Indietro</button><div><h1 id="nome">Circuiti retro</h1><p id="sub"></p></div></header>
+<header><button id="ind" hidden>Indietro</button><div><h1 id="nome">Circuiti retro</h1><p id="sub"></p></div><button id="imp" aria-label="Impostazioni"></button></header>
 <section id="home"><button data-go="gara"><b>Gara</b><span>Una griglia vera, dal 1970 al 2026. Scegli anno, pista e scuderia.</span></button>
 <button data-go="secco"><b>Giro secco</b><span>Da solo contro il tempo. Un giro da fermo, conta il record.</span></button>
 <button data-go="camp"><b>Campionato</b><span>Una stagione vera, dal 1970 al 2026, con i punti dell'epoca.</span></button>
@@ -125,11 +129,11 @@ nav{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#gar #back{display:
 <section id="annos" hidden><button id="camb"></button></section>
 <section id="teams" hidden><p id="tsub"></p><div id="tl"></div><p>Colori delle auto: reali, disposizione semplificata e senza sponsor. Stemmi inventati. Caschi: colori principali reali; quelli grigi sono da verificare.</p></section>
 <div id="stage"><div id="box"><canvas id="c" width="320" height="220" role="img" aria-label="Monoposto rossa in pista di giorno, tra tribune e spalti pieni di pubblico"></canvas>
-<div id="ov"><p id="msg" aria-live="polite"></p><button id="via">Parti</button><button id="cs">Impostazioni</button></div>
+<div id="ov"><p id="msg" aria-live="polite"></p><button id="via">Parti</button><button id="cs">Opzioni gara</button></div>
 <canvas id="gc" width="480" height="330" hidden aria-hidden="true"></canvas><div id="gar" hidden><button id="back">Squadre</button><p id="tn" aria-live="polite"></p><button id="p0"></button><button id="p1"></button></div></div>
 <p id="info" hidden></p><button id="pz" aria-label="Pausa"></button><button id="fa"></button><button id="bx"></button>
 <div id="pad"><button data-k="L" aria-label="Sinistra"><i></i></button><button data-k="B">Freno</button><button data-k="R" aria-label="Destra"><i></i></button></div></div>
-<nav><button id="play">Pausa</button><button id="again">Ricomincia</button><button id="aidl"></button><button id="bxn"></button><button id="audl"></button><button id="menu">Menu</button></nav>
+<nav><button id="play">Pausa</button><button id="again">Ricomincia</button><button id="aidl"></button><button id="bxn"></button><button id="audl"></button><button id="impn"></button><button id="menu">Menu</button></nav>
 <section id="spons" hidden><p>Vale per tutta la stagione. Nomi inventati.</p><div id="sl"></div></section>
 <section id="merc" hidden><p id="mt"></p><div id="ml"></div></section>
 <section id="opz" hidden><div id="ropt"><h2>Il tuo ruolo</h2><div class="seg two" id="role"><button data-v="0"><b>Corri solo</b><span>Al resto pensa la squadra</span></button><button data-v="1"><b>Gestisci</b><span>Sponsor, soldi e sviluppo</span></button></div></div><div id="gopt"><h2>Giri</h2><div class="seg" id="laps"></div><h2>Difficoltà</h2><div class="seg" id="diff"><button data-v="0"><b>Facile</b><span>Avversari più lenti</span></button><button data-v="1"><b>Media</b><span>Serve guidare pulito</span></button><button data-v="2"><b>Difficile</b><span>Ogni errore costa</span></button></div>
@@ -154,7 +158,7 @@ nav{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#gar #back{display:
 <p>V10 e V12: registrazione alzata di tono più timbro calcolato.</p></section>
 <section id="salva"><h2>Salvataggi</h2><p>Record, campionati e carriere restano in questo browser. Con il codice li recuperi altrove.</p>
 <textarea id="code" rows="3" aria-label="Codice di ripristino" placeholder="Crea un codice, oppure incollane uno"></textarea>
-<div id="sv"><button id="mk">Crea e copia codice</button><button id="ld">Ripristina</button></div><p id="smsg" aria-live="polite"></p></section>
+<div id="sv"><button id="mk">Crea e copia codice</button><button id="ld">Ripristina</button></div><p id="smsg" aria-live="polite"></p><p id="vers"></p></section>
 <script>
 /* Dati: indice.js elenca gli anni, piste.js i tracciati, stagioni/ANNO.js una stagione ciascuno (vedi LEGGIMI.md) */
 const SEASONS={},TR={};function SEASON(o){SEASONS[o.y]=o}function TRACK(o){Object.assign(TR,o)}
@@ -831,22 +835,30 @@ function loop(n){const e=n-last,dt=Math.min(.05,e/1e3||0);last=n;
   requestAnimationFrame(loop)}
 const $=i=>document.getElementById(i),KEY='retro-f1-v1';
 let save={rec:{},aid:true,track:'Monza 1990',drv:4,laps:5,diff:1,mode:'gara',aud:true,vol:70,mot:true,anno:1990,dan:false,sost:false,met:0,epo:true,roll:!matchMedia('(prefers-reduced-motion: reduce)').matches,gh:true,ass:1,mes:0,ghost:{},spec:true,camps:[]};try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
-const AU=creaAudio();AU.volume(save.vol/100,save.aud);AU.tipo(save.mot);let aid=save.aid;nlaps=save.laps;diff=save.diff;mode=save.mode;const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
+const AU=creaAudio();AU.volume(save.vol/100,save.aud);AU.tipo(save.mot);let aid=save.aid;nlaps=save.laps;diff=save.diff;mode=save.mode;/* impostazioni: si aprono da ogni schermata e riportano dove si era */
+const VERSIONE='1, 29 dicembre 2026';$('vers').textContent='Versione '+VERSIONE;
+const VOL=['...nnnnnnnnnnnnnnnn...','..nnnyyyrrrrrraaannn..','.rrnnnnnnnnnnnnnnnnrr.','rrrnnggggggggggggnnrrr','rr.nngwwwwwwwwwwgnn.rr','rr.nbgwwwwwwwwwwgan.rr','rr.nngwwwwwwwwwwgnn.rr','rr.nnggggggggggggnn.rr','rrrnnnnnnnnnnnnnnnnrrr','rrrnbbnnnnnnnnnnaanrrr','.rrnbbnyynrrnyynaanrr.','.rrrnnnnnnnnnnnnnnrrr.','..rrr.nnnnnnnnnn.rrr..','...rr..nnnnnnnn..rr...'],VC={r:'#d3202f',n:'#2b3448',y:'#ffd83a',g:'#17181d',w:'#a4d4f7',b:'#2f8be0',a:'#62b34f'};
+const volante=()=>'<svg viewBox="0 0 22 14" shape-rendering="crispEdges" aria-hidden="true">'+VOL.map((q,y)=>[...q].map((c,x)=>VC[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${VC[c]}"/>`:'').join('')).join('')+'</svg>';
+let DA=null;$('imp').innerHTML=volante();$('impn').innerHTML=volante()+'Impostazioni';
+function apriImp(){DA={scr,st,y:scrollY,res:$('res').hidden};st='menu';scr='imp';$('ld').disabled=DA.scr!='menu';$('smsg').textContent=DA.scr=='menu'?'':'Per ripristinare un codice, apri le impostazioni dal menu principale.';lab();scrollTo(0,0)}
+function chiudiImp(){const d=DA;DA=null;st=d.st;scr=d.scr;lab();$('res').hidden=d.res;scrollTo(0,d.y)}
+$('imp').onclick=$('impn').onclick=apriImp;
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 const rk=()=>mode=='gara'?'gara':TRACKS[cur][0]+((st=='giro'||st=='fine'?aidU:aid)?'':'*')+(era()==NEU?'':'~');function rec(){return save.rec[rk()]||0}
 const pb=$('play');
 function lab(){const T=TRACKS[cur],on=(i,q)=>$(i).hidden=!q,stage=scr=='pista'||scr=='garage';document.body.dataset.scr=scr;document.body.dataset.pan=run?0:1;misura();{const on=BX()&&(st=='giro'||st=='luci'||st=='pronto'),a=P1&&P1.pit>1?'in sosta':P1&&P1.pit==1?GOM[P1.nx].replace('da ',''):'no';for(const i of['bx','bxn']){$(i).hidden=!on;$(i).textContent='Box:'+(i=='bx'?'\n':' ')+a;$(i).setAttribute('aria-pressed',!!(P1&&P1.pit))}}$('fa').hidden=!guida;$('fa').textContent='Frenata\nauto: '+(aid?'sì':'no');$('fa').setAttribute('aria-pressed',aid);
-  pb.textContent=run?'Pausa':'Riprendi';on('home',scr=='menu');on('salva',scr=='menu');on('suoni',scr=='menu');$('audl').textContent='Audio: '+(save.aud?'sì':'no');$('aud').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.v==save.aud));$('mot').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.v==save.mot));on('piste',scr=='piste');on('annos',scr=='piste');$('camb').textContent='Anno '+YR+', cambia';on('dec',scr=='dec');on('anni',scr=='anni');on('scheda',scr=='scheda');on('teams',scr=='squadre');on('opz',scr=='opz');on('camp',scr=='camp');on('spons',scr=='spons');on('merc',scr=='merc');on('stag',scr=='stag');$('aidl').hidden=!guida;$('aidl').textContent='Aiuto frenata: '+(aid?'sì':'no');on('stage',stage);on('gar',scr=='garage');on('gc',scr=='garage');
+  pb.textContent=run?'Pausa':'Riprendi';on('home',scr=='menu');on('salva',scr=='imp');on('suoni',scr=='imp');on('imp',scr!='imp'&&scr!='pista');on('impn',!run);$('audl').textContent='Audio: '+(save.aud?'sì':'no');$('aud').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.v==save.aud));$('mot').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.v==save.mot));on('piste',scr=='piste');on('annos',scr=='piste');$('camb').textContent='Anno '+YR+', cambia';on('dec',scr=='dec');on('anni',scr=='anni');on('scheda',scr=='scheda');on('teams',scr=='squadre');on('opz',scr=='opz');on('camp',scr=='camp');on('spons',scr=='spons');on('merc',scr=='merc');on('stag',scr=='stag');$('aidl').hidden=!guida;$('aidl').textContent='Aiuto frenata: '+(aid?'sì':'no');on('stage',stage);on('gar',scr=='garage');on('gc',scr=='garage');
   document.querySelector('nav').hidden=scr!='pista';on('ind',scr!='menu'&&scr!='pista');on('info',stage&&gara());if(scr!='pista')$('res').hidden=true;
   $('pad').style.display=guida?'':'none';$('again').hidden=!guida||!!camp;document.querySelector('[data-k=B]').textContent=st=='scelta'?'Scegli':'Freno';
-  $('nome').textContent={dec:'Scegli il decennio',anni:'Anni '+NOMI[DEC],scheda:'Stagione '+ANNATE[AK].y,menu:'Circuiti retro',piste:'Scegli la pista',squadre:'Scegli la scuderia',opz:'Impostazioni',camp:kind=='car'?'Carriera':'Campionato',spons:'Scegli lo sponsor',merc:'Mercato '+(YR||''),stag:camp?SE.d[camp.d][0]+', '+SE.t[camp.t][0]:''}[scr]||T[0];
-  $('sub').textContent=scr=='menu'?'Scegli come giocare.':scr=='dec'?'Dal 1970 al 2026.':scr=='anni'?'Sotto ogni anno, il campione.':scr=='scheda'?'Scorri per cambiare anno.':scr=='camp'?(kind=='car'?'Più carriere salvate insieme.':'Più campionati salvati insieme.'):scr=='stag'||scr=='spons'||scr=='merc'||scr=='opz'&&camp?(camp&&camp.car?'Carriera, stagione ':'Stagione ')+YR:fresh?(kind=='car'?'Carriera, dal ':'Campionato ')+YR:scr=='piste'?(mode=='gara'&&guida?'Gara':guida?'Giro secco':'Guarda le piste'):(stage?'':T[0]+', ')+(T[2]/1000).toFixed(3).replace('.',',')+' km. '+(!guida?'Guida automatica.':gara()||mode=='gara'?'Stagione '+YR+'.':rec()?'Record '+fmt(rec())+'.':'Nessun record.')}
+  $('nome').textContent={dec:'Scegli il decennio',anni:'Anni '+NOMI[DEC],scheda:'Stagione '+ANNATE[AK].y,menu:'Circuiti retro',piste:'Scegli la pista',squadre:'Scegli la scuderia',opz:mode=='gara'?'Opzioni gara':'Opzioni giro',imp:'Impostazioni',camp:kind=='car'?'Carriera':'Campionato',spons:'Scegli lo sponsor',merc:'Mercato '+(YR||''),stag:camp?SE.d[camp.d][0]+', '+SE.t[camp.t][0]:''}[scr]||T[0];
+  $('sub').textContent=scr=='menu'?'Scegli come giocare.':scr=='imp'?'Audio, motore e salvataggi.':scr=='dec'?'Dal 1970 al 2026.':scr=='anni'?'Sotto ogni anno, il campione.':scr=='scheda'?'Scorri per cambiare anno.':scr=='camp'?(kind=='car'?'Più carriere salvate insieme.':'Più campionati salvati insieme.'):scr=='stag'||scr=='spons'||scr=='merc'||scr=='opz'&&camp?(camp&&camp.car?'Carriera, stagione ':'Stagione ')+YR:fresh?(kind=='car'?'Carriera, dal ':'Campionato ')+YR:scr=='piste'?(mode=='gara'&&guida?'Gara':guida?'Giro secco':'Guarda le piste'):(stage?'':T[0]+', ')+(T[2]/1000).toFixed(3).replace('.',',')+' km. '+(!guida?'Guida automatica.':gara()||mode=='gara'?'Stagione '+YR+'.':rec()?'Record '+fmt(rec())+'.':'Nessun record.')}
 /* orizzontale: si allarga la pista; i riquadri lasciano libero lo spazio dei tasti dell'app (css: 84 a sinistra, 180 a destra) */
 const LAND_Q=matchMedia('(orientation:landscape) and (max-height:560px)');
 function misura(){const L=scr=='pista'&&LAND_Q.matches,k=H/Math.max(240,innerHeight),w=L?Math.max(320,Math.min(560,Math.round(innerWidth*k/2)*2)):320;
   HL=L?Math.round(92*k):7;HT=L?w-Math.round(180*k):314;HV=L?w-Math.round(140*k):314;HP=L?Math.min(w/2,HT-78-34):160;SPO=L?w<460?66:80:76;SPY=L?Math.max(94,Math.round(174*k)):94;
   document.body.style.setProperty('--pc',HP/w*100+'%');if(w!=W||cv.width!=w){W=w;cv.width=w;if(scr=='pista')draw()}}
 addEventListener('resize',misura);
-const show=(m,b)=>{$('ov').hidden=!m;if(m){$('msg').textContent=m;$('via').textContent=b;$('cs').hidden=st=='fine'&&!!camp&&!quali;$('cs').textContent=camp?'Stagione':'Impostazioni'}};
+const show=(m,b)=>{$('ov').hidden=!m;if(m){$('msg').textContent=m;$('via').textContent=b;$('cs').hidden=st=='fine'&&!!camp&&!quali;$('cs').textContent=camp?'Stagione':mode=='gara'?'Opzioni gara':'Opzioni giro'}};
 let scr='menu';
 const mini=p=>{let mx=0,my=0;p.forEach((a,j)=>j%2?my=Math.max(my,a):mx=Math.max(mx,a));const k=Math.min(78/mx,62/my),ox=(84-mx*k)/2,oy=(68-my*k)/2;return`<svg viewBox="0 0 84 68" aria-hidden="true"><polygon points="${p.map((a,j)=>(a*k+(j%2?oy:ox)).toFixed(1)).join(' ')}"/></svg>`};
 let tab=0;
@@ -939,7 +951,7 @@ function giornale(o){const N=c=>SE.d[c.d][0],c=CAL[camp.res.length],w=o[0],me=P1
   if(wet>.3)r.push('Gara segnata dalla pioggia.');if(rit.length)r.push(rit.length==1?`Un ritirato: ${N(rit[0])}.`:`${rit.length} ritirati, tra cui ${rit.slice(-3).map(N).join(', ')}.`);if(bl)r.push(`Giro più veloce di ${N(bl)}, ${fmt(bl.bl)}.`);
   camp.news={n:camp.res.length+1,g:c[0],t:T,r};try{pulita=true;draw();foto=cv.toDataURL('image/png')}catch{foto=''}pulita=false}
 function edicola(){const n=camp.news,e=$('gz');e.hidden=!n||n.n!=camp.res.length;if(e.hidden)return;e.innerHTML=`<p class="t">Gazzetta dei Box, stagione ${YR}</p>${foto?`<img alt="La tua auto al momento dell'arrivo" src="${foto}">`:''}<h2>${esc(n.t)}</h2>${n.r.map(x=>`<p>${esc(x)}</p>`).join('')}`}
-function indietro(){if(scr=='squadre'&&fresh){fresh=false;return go2('scheda')}if(scr=='scheda'){griglia();return go2('anni')}if(scr=='anni'){decenni();return go2('dec')}if(scr=='dec')return PER=='nuovo'?campi():go2(PER=='gara'?'menu':'piste');if(scr=='piste'&&mode=='gara'&&guida){PER='gara';scheda();return go2('scheda')}
+function indietro(){if(scr=='imp')return chiudiImp();if(scr=='squadre'&&fresh){fresh=false;return go2('scheda')}if(scr=='scheda'){griglia();return go2('anni')}if(scr=='anni'){decenni();return go2('dec')}if(scr=='dec')return PER=='nuovo'?campi():go2(PER=='gara'?'menu':'piste');if(scr=='piste'&&mode=='gara'&&guida){PER='gara';scheda();return go2('scheda')}
   if(['stag','spons','merc'].includes(scr)||scr=='opz'&&camp&&camp.fase){camp=null;fresh=false;return campi()}if(scr=='opz'&&camp)return hub();
   const p={piste:'menu',squadre:'piste',garage:'squadre',opz:mode=='gara'?'garage':'piste'}[scr]||'menu';p=='garage'?scelta():p=='squadre'?squadre():go2(p);scrollTo(0,0)}
 function setup(){nlaps=camp?camp.laps:save.laps;nlaps=nlaps?Math.max(1,Math.round(nlaps*Math.min(1,6500/LEN))):SE.laps[base()]||5;diff=camp?camp.diff:save.diff;lineup();

@@ -38,6 +38,12 @@ Pronti dal 1970 al 2026. Non gestiti: gare sprint, punto del giro veloce (2019-2
 
 `save.anno` è l'anno scelto; il percorso è decennio, anno, scheda (`decenni`, `griglia`, `scheda`). `use(anno)` carica e attiva una stagione. Opzioni di gara in `save` e, nei campionati, in `camp`: `dan` danni e guasti, `sost` gomme e box, `met` meteo (0 sole, 1 variabile, 2 pioggia).
 
+## Impostazioni
+
+Schermata `imp`: audio, motore, salvataggi, versione. Si apre dal volante (`VOL`, disegno a pixel) in alto a destra o, in pista, dalla pausa; `apriImp` ricorda la schermata, `chiudiImp` ci torna. Ripristina è attivo solo dal menu principale, per non sovrascrivere un campionato aperto. La schermata `opz` si chiama "Opzioni gara" o "Opzioni giro".
+
+`VERSIONE` in index.html: aumentarla a ogni consegna.
+
 ## Stime, non dati reali
 
 Usura gomme, durata delle soste, probabilità di guasto (`RISCHIO`), effetto della pioggia, assetto, giri massimi dei motori, soldi e sviluppo.
