@@ -5,6 +5,7 @@
 - `annate.js`: riassunto di ogni stagione per la scelta dell'anno (campione, squadre, piloti). Dati di partenza da `strumenti/annate.txt`.
 - `audio.js`: motore registrato o sintetico, rivali, folla, gomme, erba, urti, semaforo, arrivo.
 - `motori.js`: cinque spezzoni di motore registrati da Ears68, licenza CC0 1.0, https://freesound.org/s/181187/ e https://freesound.org/s/185152/. V10 e V12 sono ricavati da questi più un timbro calcolato.
+- `regole.js`: regolamenti per annata, usati da Team principal.
 - `piste.js`: tracciati, uno per forma storica. Formato: `"id": [città, paesaggio, metri, [x,y,...]]`, il primo punto è la partenza.
 - `stagioni/ANNO.js`: una stagione, caricata solo quando serve.
 - `strumenti/`: generatore dei dati (`genera.txt` è uno script Python: rinominare in `genera.py`), `colori.json`, `geo.json`.
@@ -28,7 +29,7 @@
 3. `F1DB=.../src/ OUT=.../ python3 genera.py 2000`
 4. Aggiungere l'anno in `indice.js`
 
-Pronti dal 1970 al 2026. Non gestiti: gare sprint, punto del giro veloce (2019-2024), punteggio doppio di Abu Dhabi 2014.
+Pronti dal 1970 al 2026. Non gestiti: gare sprint, punto del giro veloce (2019-2024, solo Team principal lo assegna), punteggio doppio di Abu Dhabi 2014.
 
 ## Salvataggi
 
@@ -75,3 +76,42 @@ Dal 2000 in poi seguono i colori principali della tabella di Wikipedia "Formula 
 ## Caschi
 
 `HELM` in index.html: 69 piloti con i colori veri, da articoli, aste e schede online, semplificati in cinque zone; alcuni cambiano negli anni. Gli altri 325 hanno un casco inventato (`INV`, cinque lettere = cinque zone, tinte in `TINTE`) con i colori del paese, tutti diversi; il garage scrive "Casco inventato".
+
+## Team principal
+
+Voce del menu, blocco `TEAM PRINCIPAL` in fondo allo script di index.html; pagina in `#tp`, visibile quando `body` ha la classe `tpm`.
+
+- `regole.js`: `REGOLE(anno)` dà la scheda (`r`, terzo valore 1 = da verificare) e i valori usati in gara, dal 1970 al 2026. `gom` è [nome, distacco %, durata in giri su una gara da 12, colore]. `ATRPOS` posizioni dell'anno prima per le prove in galleria dal 2021. `SOLUZIONI` soluzioni speciali con gli anni in cui sono ammesse
+- Punti da verificare: durata motori 2016-2018, peso 1995-2003 e 2005-2008, corsia box 1995-2002, gomme 2006, galleria 2008-2020, fondo 2026
+- Per un anno nuovo: aggiornare `regole.js` (anche `ATRPOS`) e il limite 2026 in `okTP`
+- Salvataggi in `save.tps`: `y`, `t` squadra, `res` risultati (formato di `camp.res`), `sp` spazio:marchio, `ct` contratto [fisso, premio, tipo] per spazio (manca nei salvataggi della versione 3: vale la vecchia formula `valS`), `nuo` spazi venduti dopo l'ultima gara, `liv` livelli, `pj` progetto aperto, `gs` giri scelti, `au` soste automatiche. `okTP` controlla quelli che arrivano dal codice di ripristino. Non riordinare `SPO`, `PEZ`, `IDEE`, `SOLUZIONI`
+- Soldi in unità interne: `MIL` milioni di euro ciascuna, mostrati con `eu`
+- Sponsor: ogni stagione 12 marchi su 22 (`marchiOra`), `offerta` cambia a ogni gara per gli spazi liberi
+- Sviluppo: `stima` dà media, minimo e massimo prima e dopo le prove
+- Stati della gara (`R1.st`): `quali`, `classq` griglia, `griglia` strategia, `via`, `fine`. `garaUI` prepara lo schermo, `aggiorna` cambia solo i testi delle schede, `ordine` riceve i tocchi, `foglioApri` i pannelli (gara ferma finché sono aperti)
+- Qualifica: `formato` per epoca, Q1-Q3 dal 2006, giro unico 2003-2005, prima due giri (semplificata)
+- Piani di gara: `strategie` prova le combinazioni di gomme e soste; `nostro` è il muretto dei nostri, `muretto` quello dei rivali
+- Traiettoria: `ideale` calcola una linea sola per tutti; si lascia solo per un sorpasso o un errore
+- Pioggia: `tempo5` (inventata, fissa per salvataggio e gara), `perdeG` perdita di ogni gomma secondo l'acqua
+- Mappa in `piantina`: `NP` pista intera, `MP` ravvicinata, creata solo quando serve
+- Stime: soldi, guadagno dei pezzi, usura, soste, guasti, meteo, crescita dei rivali (`ATTESA`, in media 1,3 s a giro nell'arco della stagione), costi fissi per gara (`GEST`). Marchi inventati
+- Punto per il giro più veloce (2019-2024, solo se nei primi 10): quarto valore della riga in `res`, letto da `punti`
+
+### Versione 5: rivali, obiettivi, più stagioni
+- Tempi al millesimo: ogni auto segna in `c.h` l'istante di passaggio ogni 50 metri, `distT(a,c)` ne ricava il distacco vero. In classifica il primo mostra `c.ul`, l'ultimo giro; gli altri il distacco da chi precede
+- Rivali: `G5.rv` secondi guadagnati da ogni squadra, `sviluppaRivali` dopo ogni gara. Chi insegue spinge di più se la nostra auto scappa. `G5.nw` le novità mostrate. `valA` valore dell'auto, usato da `postoAuto` e dalla scheda Auto. I pezzi costano di più oltre 0,8 s guadagnati (`costoP`)
+- Obiettivi: `obiettivi()` li ricava da `G5.id`, tre marchi per stagione, validi solo se quel marchio è sull'auto. `incassaOb` paga, `G5.ob` gli indici già pagati
+- Bravura, ingaggi, cartellini, rifiuti e interesse delle squadre sono stime di gioco. `doti` = distacco vero dal compagno più livello della squadra, corretto dal posto vero nel mondiale, in secondi: dà `bravura` e il passo in gara
+- `ATRPOS` va cercato con la stirpe `[6]`, non col nome `[5]`
+- `okST` controlla i campi nuovi. I salvataggi della versione 4 si aprono: senza `rv` si parte dalla crescita media
+- Fasi successive: sviluppo dei singoli rivali, obiettivi degli sponsor, marchi visibili in pista, più stagioni e mercato piloti
+
+### Versione 6: fine anno e inverno
+- `futuro`/`futuroUI`: offerte delle squadre con budget (`budT`), obiettivo (`obD`, salvato in `G5.dir`) ed esonero se si manca di oltre 3 posti. Restando si porta il 35% del vantaggio (12% negli anni `RIVOLTA`) e metà cassa fino a 10 mln
+- `inverno` apre `G5.inv`: cinque settimane (`SETT`), anche nella prima stagione. `avanza5` passa alla successiva, `comincia` chiude e avvia l'anno. `barraW` è la barra fissa, `invUI` la pagina (Novità, Piloti, Acquisti, Test)
+- Campi di `G5.inv`: `w` settimana, `p` piloti {id, an, ing, w, car, s, vu, sc}, `s` contratti finiti, `ex` vecchi piloti, `off` offerte ricevute, `pv` non più disponibili, `nw` notizie, `ts` prova fatta. `okIV` li controlla
+- Ingaggi pagati subito alla firma. `ritocca` copia i due piloti in `G5.dr` {id, num, an, ing, sc}; `an` comprende la stagione in corso. `c` resta solo per i salvataggi della versione 5
+- `arrivano` crea le offerte per i nostri piloti, `chiuso` decide chi firma altrove e quando. Chi ha firmato in inverno non si può rivendere fino al successivo
+- Test: `prSet(y)` settimane aperte (stima), `prova5`; `G5.aff` riduce i guasti, `G5.gmm` il consumo gomme
+- `sviluppaRivali(.5)` anche in inverno
+- I piloti rivali seguono le stagioni vere: ogni anno ripartono dalla loro squadra reale
