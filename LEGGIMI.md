@@ -115,3 +115,9 @@ Voce del menu, blocco `TEAM PRINCIPAL` in fondo allo script di index.html; pagin
 - Test: `prSet(y)` settimane aperte (stima), `prova5`; `G5.aff` riduce i guasti, `G5.gmm` il consumo gomme
 - `sviluppaRivali(.5)` anche in inverno
 - I piloti rivali seguono le stagioni vere: ogni anno ripartono dalla loro squadra reale
+
+### Versione 7: prima pagina
+- `home10` disegna la prima pagina (`#hm`): Continua, Pilota, Team principal, Gara veloce. Sotto-pagine `#pil`, `#vel`, `#salv`, elencate in `SOPRA`
+- `tutti()` unisce i salvataggi di `save.camps` e `save.tps`; `save.ult` è l'id dell'ultimo usato (`usato`), `riprendi` lo riapre. Un solo elenco in `salv10`
+- `kind` resta 'camp' (una stagione) o 'car' (carriera): cambia solo il nome mostrato
+- `apriTP(g)` apre un salvataggio, senza argomento va alla scelta dell'anno
