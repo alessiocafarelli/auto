@@ -133,3 +133,9 @@ Voce del menu, blocco `TEAM PRINCIPAL` in fondo allo script di index.html; pagin
 - L'inclinazione in curva è una rotazione CSS di `#cA`
 - Nella demo c'era anche la variante B, a pixel doppi: scelta la A
 - Team principal: `PROVA` costo di 20 prove in galleria (da 5 a 2, cioè da 0,25 a 0,10 mln €); scartando un progetto si torna ai tre tipi di sviluppo di quel pezzo (`pzS`), le soluzioni speciali tornano all'elenco
+
+### Versione 8.1.0: partenza bagnata e doppio ritiro
+- Pista bagnata al via (`bagnG`): `stratB` mostra gomme (`gb`) e benzina (`pia`) separate per ogni pilota. `pianiB` dà pieno, mezzo carico e leggero; con rifornimento vietato solo il pieno. Tempi stimati come se l'acqua restasse uguale
+- Soste con `bg` = gomma scelta al momento da `gommaOra`, secondo l'acqua. `rifaiPiano` sul bagnato rifà solo la benzina
+- `c.scel` = partito apposta con gomme diverse da quelle consigliate: il muretto consiglia e non richiama da solo, finché la gomma non torna giusta o si fa una sosta
+- `finisciGara`: quando i nostri sono tutti ritirati o arrivati, calcola il resto con `passoGara` a passi di 0,1 s, senza disegno. `R1.simu` blocca i tasti della velocità
