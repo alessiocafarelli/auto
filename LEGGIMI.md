@@ -43,7 +43,7 @@ Pronti dal 1970 al 2026. Non gestiti: gare sprint, punto del giro veloce (2019-2
 
 Schermata `imp`: audio, motore, salvataggi, versione. Si apre dal volante (`VOL`, disegno a pixel) in alto a destra o, in pista, dalla pausa; `apriImp` ricorda la schermata, `chiudiImp` ci torna. Ripristina è attivo solo dal menu principale, per non sovrascrivere un campionato aperto. La schermata `opz` si chiama "Opzioni gara" o "Opzioni giro".
 
-`VERSIONE` in index.html: aumentarla a ogni consegna.
+`VERSIONE` in index.html: aumentarla a ogni consegna, nella forma 8.0.0 (novità grandi, aggiunte, correzioni). Lo zip si chiama `circuiti-retro-8.0.0.zip`, con lo stesso numero.
 
 ## Stime, non dati reali
 
@@ -107,7 +107,7 @@ Voce del menu, blocco `TEAM PRINCIPAL` in fondo allo script di index.html; pagin
 - Fasi successive: sviluppo dei singoli rivali, obiettivi degli sponsor, marchi visibili in pista, più stagioni e mercato piloti
 
 ### Versione 6: fine anno e inverno
-- `futuro`/`futuroUI`: offerte delle squadre con budget (`budT`), obiettivo (`obD`, salvato in `G5.dir`) ed esonero se si manca di oltre 3 posti. Restando si porta il 35% del vantaggio (12% negli anni `RIVOLTA`) e metà cassa fino a 10 mln
+- `futuro`/`futuroUI`: offerte delle squadre con budget (`budT`), obiettivo (`obD`, salvato in `G5.dir`); dalla versione 8 niente esonero: si può sempre restare, se la squadra schiera due auto anche l'anno dopo. Restando si porta il 35% del vantaggio (12% negli anni `RIVOLTA`) e metà cassa fino a 10 mln
 - `inverno` apre `G5.inv`: cinque settimane (`SETT`), anche nella prima stagione. `avanza5` passa alla successiva, `comincia` chiude e avvia l'anno. `barraW` è la barra fissa, `invUI` la pagina (Novità, Piloti, Acquisti, Test)
 - Campi di `G5.inv`: `w` settimana, `p` piloti {id, an, ing, w, car, s, vu, sc}, `s` contratti finiti, `ex` vecchi piloti, `off` offerte ricevute, `pv` non più disponibili, `nw` notizie, `ts` prova fatta. `okIV` li controlla
 - Ingaggi pagati subito alla firma. `ritocca` copia i due piloti in `G5.dr` {id, num, an, ing, sc}; `an` comprende la stagione in corso. `c` resta solo per i salvataggi della versione 5
@@ -121,3 +121,15 @@ Voce del menu, blocco `TEAM PRINCIPAL` in fondo allo script di index.html; pagin
 - `tutti()` unisce i salvataggi di `save.camps` e `save.tps`; `save.ult` è l'id dell'ultimo usato (`usato`), `riprendi` lo riapre. Un solo elenco in `salv10`
 - `kind` resta 'camp' (una stagione) o 'car' (carriera): cambia solo il nome mostrato
 - `apriTP(g)` apre un salvataggio, senza argomento va alla scelta dell'anno
+
+### Versione 8.0.0: fluidità "pixel pieni" nella gara guidata
+- `scena2` disegna tutta la pista in un'unica immagine di pixel (`scI`), consegnata una volta per fotogramma a `#cA`. `#cO` sta sopra: riquadri (ogni 4 fotogrammi) e specchietti (`miI`). `#c` serve solo per la foto del giornale (`pulita`)
+- Mentre `SW` è vero, `R`, `quad` e `face` scrivono nei pixel; fuori, `R` usa il canvas come prima
+- `blit` disegna le immagini da `spr`, con versioni ridotte già pronte per la distanza
+- `ANG` sagome delle auto: 17 angoli per la nostra, 9 per le altre; `scalda` le prepara prima del via. Si svuota al cambio stagione
+- `fila` fa la media delle strisce di erba, cordoli e asfalto: niente lampeggio in velocità. `scia` ciuffi e granelli
+- `ritmo` aggancia i tempi allo schermo; sugli schermi veloci che non reggono dimezza i fotogrammi in modo regolare. `lq` riduce il pubblico se il telefono è lento
+- `segui` smorza la posizione a schermo degli avversari: solo grafica, la gara usa i valori veri
+- L'inclinazione in curva è una rotazione CSS di `#cA`
+- Nella demo c'era anche la variante B, a pixel doppi: scelta la A
+- Team principal: `PROVA` costo di 20 prove in galleria (da 5 a 2, cioè da 0,25 a 0,10 mln €); scartando un progetto si torna ai tre tipi di sviluppo di quel pezzo (`pzS`), le soluzioni speciali tornano all'elenco
