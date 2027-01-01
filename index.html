@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rntkQyZIw+Ve2ubkQKQkSBfNJyh+2PCzdzPSCh+GUYU=' 'sha256-DlEa6cL0WAOMMFrP8BDkThw7hZ1joVDXYpmluCIKOkk='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Circuiti retro</title>
 <meta name="claude:search" content="Gioco di corse retro in pixel anni 90, vista da dietro, con frecce a schermo o tastiera. Gara singola, giro secco, campionato e carriera dal 1970 al 2026 con piloti, scuderie, piste e calendari veri, contratti, sponsor e sviluppo della macchina. Codice di ripristino per i salvataggi.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
@@ -898,7 +899,7 @@ function specchi2(){
 const $=i=>document.getElementById(i),KEY='retro-f1-v1';
 let save={rec:{},aid:true,track:'Monza 1990',drv:4,laps:5,diff:1,mode:'gara',aud:true,vol:70,mot:true,anno:1990,dan:false,sost:false,met:0,epo:true,roll:!matchMedia('(prefers-reduced-motion: reduce)').matches,gh:true,ass:1,mes:0,ghost:{},spec:true,camps:[],tps:[]};try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const AU=creaAudio();AU.volume(save.vol/100,save.aud);AU.tipo(save.mot);let aid=save.aid;nlaps=save.laps;diff=save.diff;mode=save.mode;/* impostazioni: si aprono da ogni schermata e riportano dove si era */
-const VERSIONE='8.1.0';$('vers').textContent='Versione '+VERSIONE;
+const VERSIONE='8.1.1';$('vers').textContent='Versione '+VERSIONE;
 const VOL=['...nnnnnnnnnnnnnnnn...','..nnnyyyrrrrrraaannn..','.rrnnnnnnnnnnnnnnnnrr.','rrrnnggggggggggggnnrrr','rr.nngwwwwwwwwwwgnn.rr','rr.nbgwwwwwwwwwwgan.rr','rr.nngwwwwwwwwwwgnn.rr','rr.nnggggggggggggnn.rr','rrrnnnnnnnnnnnnnnnnrrr','rrrnbbnnnnnnnnnnaanrrr','.rrnbbnyynrrnyynaanrr.','.rrrnnnnnnnnnnnnnnrrr.','..rrr.nnnnnnnnnn.rrr..','...rr..nnnnnnnn..rr...'],VC={r:'#d3202f',n:'#2b3448',y:'#ffd83a',g:'#17181d',w:'#a4d4f7',b:'#2f8be0',a:'#62b34f'};
 const volante=()=>'<svg viewBox="0 0 22 14" shape-rendering="crispEdges" aria-hidden="true">'+VOL.map((q,y)=>[...q].map((c,x)=>VC[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${VC[c]}"/>`:'').join('')).join('')+'</svg>';
 let DA=null;$('imp').innerHTML=volante();$('impn').innerHTML=volante()+'Impostazioni';

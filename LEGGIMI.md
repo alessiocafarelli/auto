@@ -139,3 +139,6 @@ Voce del menu, blocco `TEAM PRINCIPAL` in fondo allo script di index.html; pagin
 - Soste con `bg` = gomma scelta al momento da `gommaOra`, secondo l'acqua. `rifaiPiano` sul bagnato rifà solo la benzina
 - `c.scel` = partito apposta con gomme diverse da quelle consigliate: il muretto consiglia e non richiama da solo, finché la gomma non torna giusta o si fa una sosta
 - `finisciGara`: quando i nostri sono tutti ritirati o arrivati, calcola il resto con `passoGara` a passi di 0,1 s, senza disegno. `R1.simu` blocca i tasti della velocità
+
+## Siti permessi
+`index.html` ha una Content-Security-Policy: girano solo i suoi script (riconosciuti dall'impronta) e si contattano solo i siti elencati. Dopo ogni modifica agli script dentro `index.html` lanciare `python3 csp.py`, altrimenti l'app resta bianca. I siti permessi sono in `csp.py`.
